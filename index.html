@@ -549,7 +549,7 @@
         <span class="corner-ornament corner-br"></span>
 
         <div class="flex flex-wrap items-center justify-between gap-2 px-2 pt-1 mb-3">
-          <span class="text-xs sm:text-sm text-amber-200 font-semibold">🌃 الشباك اتفتح — حان وقت العرض الخاص (١١:٥٨ مساءً)</span>
+          <span class="text-xs sm:text-sm text-amber-200 font-semibold">🌃 الشباك اتفتح — حان وقت العرض الخاص</span>
           <button id="btnBackToCountdown" type="button" class="text-xs text-blue-200/80 hover:text-amber-200 underline">
             الرجوع للعدّاد
           </button>
@@ -979,7 +979,7 @@
 
         demoFallback.classList.add('hidden');
         if (!filmVideo.getAttribute('src')) {
-          filmVideo.src = 'nemo-film.mp4';
+          filmVideo.src = window.FILM;
         }
         const playPromise = filmVideo.play();
         if (playPromise && typeof playPromise.catch === 'function') {
@@ -996,7 +996,7 @@
         hideRotatePrompt();
         awaitingRotateContinue = true;
         if (!currentObjectUrl && !filmVideo.getAttribute('src')) {
-          filmVideo.src = 'nemo-film.mp4';
+          filmVideo.src = window.FILM;
           filmVideo.load();
         }
         rotatePromptOverlay.classList.add('is-visible');
@@ -1311,11 +1311,10 @@
       animateNightSky();
 
       // Init
-      if (params.get('preview') === '1') {
-        unlockPremiere();
-      } else {
-        startCountdownLoop();
-      }
+      hasUnlocked = true;
+      showView('premiere');
+      curtainOverlay.classList.remove('hidden');
+      playerWrap.classList.add('hidden');
     })();
   </script>
 <style>
@@ -1762,7 +1761,6 @@ document.addEventListener('submit',e=>{
 let now=-1,since=0;const T=Date.parse('2026-12-31T23:58:00+02:00'),early=Date.now()<T;
 const tick=setInterval(()=>{
   if(!gate.isConnected){clearInterval(tick);return}
-  if(early&&Date.now()>=T){$('#jgSkip').click();return}
   const i=scenes.findIndex(s=>s.classList.contains('active'));
   if(i!==now){now=i;since=Date.now();if(i>0)chime();if(hum){hum.f.frequency.value=[500,320,900,500][i];hum.g.gain.value=[.02,.12,.07,.02][i]}return}
   const idle=(Date.now()-since)/1000;
@@ -1978,5 +1976,17 @@ const tick=setInterval(()=>{
   }
 </style>
 
+<script>
+window.FILM='nemo-film.mp4';
+fetch(window.FILM,{method:'HEAD'}).then(r=>{if(!r.ok)window.FILM='nemo-film%20(2).mp4'}).catch(()=>{});
+(()=>{
+const gate=document.getElementById('journeyGate'),v=document.getElementById('filmVideo'),form=document.getElementById('jgPasswordForm');
+if(!gate)return;
+/* unlock video playback on her tap (iPhone) */
+form.addEventListener('submit',()=>{if(!v.getAttribute('src'))v.src=window.FILM;const p=v.play();if(p)p.catch(()=>{});v.pause();});
+let done=gate.classList.contains('is-leaving');
+new MutationObserver(()=>{if(!done&&gate.classList.contains('is-leaving')){done=true;document.getElementById('btnStartMovie').click();}}).observe(gate,{attributes:true,attributeFilter:['class']});
+})();
+</script>
 </body>
 </html>
