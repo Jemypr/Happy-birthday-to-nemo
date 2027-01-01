@@ -723,47 +723,9 @@
         <button id="btnCloseTicket" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-amber-100 flex items-center justify-center">✕</button>
       </div>
 
-      <!-- GitHub Pages URL Input -->
-      <div class="mb-5">
-        <label for="siteUrlInput" class="block text-xs sm:text-sm text-blue-100/85 mb-1.5">
-          اكتب لينك الموقع على GitHub Pages (استبدل <code class="text-amber-300" dir="ltr">username</code> باسم حسابك) عشان الـ QR Code يتحدّث فوراً:
-        </label>
-        <div class="flex flex-col sm:flex-row gap-2">
-          <input id="siteUrlInput" type="url" dir="ltr" value="https://username.github.io/happy-birthday-nemo/?live=1" class="flex-1 rounded-xl bg-slate-950/85 border border-amber-300/40 px-3.5 py-2 text-sm text-amber-50 focus:outline-none focus:border-amber-300" />
-          <button id="btnUpdateQr" type="button" class="btn-premiere px-4 py-2 rounded-xl text-sm font-semibold text-amber-50 shrink-0">
-            تحديث الـ QR
-          </button>
-        </div>
-      </div>
-
-      <!-- Visual Ticket Preview -->
-      <div class="ticket-card rounded-2xl p-5 sm:p-6 mb-5">
-        <div class="ticket-notch-left hidden sm:block"></div>
-        <div class="ticket-notch-right hidden sm:block"></div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 items-center">
-          <div class="sm:col-span-2 text-center sm:text-right sm:border-l sm:border-dashed sm:border-amber-300/40 sm:pl-5">
-            <div class="font-serif-cinema uppercase tracking-[0.25em] text-[11px] text-amber-300/95 mb-1" dir="ltr">
-              ADMIT ONE • FINDING NEMO PREMIERE
-            </div>
-            <div class="font-serif-cinema text-3xl sm:text-4xl font-semibold gold-star-text mb-1" dir="ltr">
-              Happy Birthday, Nemo
-            </div>
-            <p class="text-xs sm:text-sm text-blue-100/90 mb-3">
-              وسط كل الزحمة… الألعاب النارية السنة دي عشانك إنتي 🌃✨
-            </p>
-            <div class="flex flex-wrap justify-center sm:justify-start gap-2 text-[11px] sm:text-xs text-amber-200/95">
-              <span class="px-2.5 py-1 rounded-md bg-black/35 border border-amber-300/35">🌃 ١ يناير</span>
-              <span class="px-2.5 py-1 rounded-md bg-black/35 border border-amber-300/35">🎧 Headphones On</span>
-            </div>
-          </div>
-          <div class="flex flex-col items-center justify-center">
-            <div id="qrContainer" class="bg-white p-2.5 rounded-xl shadow-lg"></div>
-            <span class="text-[11px] text-amber-200/85 mt-2">امسحي الكود وابدئي الرحلة</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <div hidden><input id="siteUrlInput" value="https://jemypr.github.io/Happy-birthday-to-nemo/?live=1"><button id="btnUpdateQr" type="button"></button><div id="qrContainer"></div></div>
+<canvas id="ticketCanvas" width="1800" height="820" role="img" aria-label="تذكرة نيمو وفيها كود QR" style="display:block;width:100%;max-width:100%;margin:0 auto 16px"></canvas>
+<div class="flex flex-wrap items-center justify-between gap-3">
         <span id="ticketToast" class="text-xs text-amber-300"></span>
         <button id="btnDownloadTicket" type="button" class="btn-premiere px-5 py-2.5 rounded-xl text-sm font-semibold text-amber-50">
           ⬇ تحميل التذكرة كصورة PNG
@@ -1705,7 +1667,7 @@ function party(){
   /* Happy Birthday, music box */
   const m='392 .75,392 .25,440 1,392 1,523 1,494 2,392 .75,392 .25,440 1,392 1,587 1,523 2,392 .75,392 .25,784 1,659 1,523 1,494 1,440 1,698 .75,698 .25,659 1,523 1,587 1,523 2';
   let t=1;m.split(',').forEach(x=>{const[f,d]=x.split(' ').map(Number);note(f*2,t,d*.9,.12,'triangle');t+=d*.55});
-  setTimeout(()=>voice.play().catch(()=>{}),(t+.5)*1000);
+  
 }
 film.addEventListener('playing',()=>{filmOn=true;btn.hidden=true;level()});
 film.addEventListener('pause',()=>{filmOn=false;btn.hidden=false;level()});
@@ -1981,6 +1943,114 @@ if(!gate)return;
 form.addEventListener('submit',()=>{if(!v.getAttribute('src'))v.src=window.FILM;const p=v.play();if(p)p.catch(()=>{});v.pause();});
 let done=gate.classList.contains('is-leaving');
 new MutationObserver(()=>{if(!done&&gate.classList.contains('is-leaving')){done=true;document.getElementById('btnStartMovie').click();}}).observe(gate,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+<script>
+(()=>{
+const URL_='https://jemypr.github.io/Happy-birthday-to-nemo/?live=1';
+const c=document.getElementById('ticketCanvas'),x=c.getContext('2d');
+async function draw(){
+  try{await Promise.all([document.fonts.load('800 90px Tajawal','نيمو'),document.fonts.load('italic 600 90px "Cormorant Garamond"')])}catch(e){}
+  const T=(t,px,py,size,col,w=700,max=1100,font='Tajawal')=>{x.font=w+' '+size+'px '+font+', sans-serif';x.fillStyle=col;x.textAlign='center';x.direction=/[؀-ۿ]/.test(t)?'rtl':'ltr';x.fillText(t,px,py,max)};
+  const dot=(px,py,r,col)=>{x.beginPath();x.arc(px,py,r,0,7);x.fillStyle=col;x.fill()};
+  x.clearRect(0,0,1800,820);x.save();x.beginPath();x.roundRect(0,0,1800,820,36);x.clip();
+  /* water */
+  let g=x.createLinearGradient(0,0,0,820);g.addColorStop(0,'#1d7f96');g.addColorStop(.45,'#0d4466');g.addColorStop(1,'#1b1742');x.fillStyle=g;x.fillRect(0,0,1800,820);
+  x.fillStyle='#ffffff10';[[760,90],[1060,150],[1420,70]].forEach(([px,w])=>{x.beginPath();x.moveTo(px,0);x.lineTo(px+w,0);x.lineTo(px+w-190,820);x.lineTo(px-330,820);x.fill()});
+  /* coral reef */
+  x.lineCap='round';
+  function coral(px,py,len,a,w,col){if(len<22)return;const ex=px+Math.sin(a)*len,ey=py-Math.cos(a)*len;x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(px,py);x.lineTo(ex,ey);x.stroke();coral(ex,ey,len*.72,a-.5,w*.7,col);coral(ex,ey,len*.68,a+.45,w*.7,col)}
+  coral(630,850,95,-.1,24,'#ff7f7acc');coral(1740,850,105,-.2,26,'#ff9d6ecc');coral(1640,850,60,.2,16,'#f26d93cc');
+  /* anemone */
+  for(let i=0;i<17;i++){const px=730+i*17;x.strokeStyle=i%2?'#ff9bb3aa':'#c98bd9aa';x.lineWidth=11;x.beginPath();x.moveTo(px,830);x.quadraticCurveTo(px+(i-8)*6,765,px+(i-8)*11+Math.sin(i*2)*18,720+Math.abs(i-8)*5);x.stroke()}
+  /* heart of bubbles */
+  for(let i=0;i<30;i++){const t=i/30*Math.PI*2,hx=695+5.6*16*Math.sin(t)**3,hy=205-5.6*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)),r=7+(i%3)*3;x.beginPath();x.arc(hx,hy,r,0,7);x.strokeStyle='#ffd9e2cc';x.lineWidth=2.5;x.stroke();dot(hx-r/3,hy-r/3,r/4,'#fff')}
+  /* two little fish, face to face */
+  function fish(px,py,d,col){x.save();x.translate(px,py);x.scale(d,1);x.fillStyle=col;x.beginPath();x.ellipse(0,0,30,18,0,0,7);x.fill();x.beginPath();x.moveTo(-24,0);x.lineTo(-52,-20);x.lineTo(-52,20);x.fill();dot(14,-4,4,'#1b1742');x.restore()}
+  fish(652,205,1,'#ffb067');fish(738,205,-1,'#ff8fa8');
+  /* main copy */
+  T('سينما الأعماق تقدّم',1215,112,40,'#a9e8ee',500);
+  T('ليلة البحث عن نيمو',1215,240,104,'#fff4e6',800,880);
+  T('Happy Birthday, Nemo',1215,365,98,'#ffb9a8','italic 600',880,'"Cormorant Garamond", serif');
+  T('فيلم رومانسي، بطولة أحلى بنت في العالم',1215,455,40,'#fff4e6',500,900);
+  x.strokeStyle='#ffd7a0';x.lineWidth=2;x.beginPath();x.moveTo(760,515);x.lineTo(1670,515);x.stroke();
+  [['التاريخ','١ يناير'],['الصالة','قاع المحيط'],['المقعد','جنب قلبي']].forEach(([k,v],i)=>{const px=1540-i*325;T(k,px,575,32,'#a9e8ee',500);T(v,px,645,50,'#fff4e6',800,290)});
+  /* vintage frame */
+  x.strokeStyle='#ffd7a0';x.lineWidth=5;x.strokeRect(562,34,1204,752);x.lineWidth=1.5;x.strokeRect(576,48,1176,724);
+  /* cream stub */
+  x.fillStyle='#fff1e1';x.fillRect(0,0,520,820);
+  x.strokeStyle='#b8455f';x.lineWidth=5;x.strokeRect(30,34,460,752);x.lineWidth=1.5;x.strokeRect(44,48,432,724);
+  T('تذكرة دخول',260,130,58,'#b8455f',800,400);T('لشخص واحد بس ♥',260,188,32,'#0d4466',500,400);
+  const box=document.createElement('div');
+  if(typeof QRCode==='function'){new QRCode(box,{text:URL_,width:360,height:360,colorDark:'#0d2a4a',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.Q});const q=box.querySelector('canvas');if(q){x.fillStyle='#fff';x.fillRect(75,225,370,370);x.drawImage(q,80,230,360,360)}}
+  T('امسحي الكود',260,665,42,'#0d2a4a',800,400);T('ADMIT ONE  •  No. 001',260,730,30,'#b8455f',700,400,'Georgia');
+  /* perforation + bites */
+  for(let y=70;y<760;y+=34)dot(540,y,7,'#fff1e1');
+  x.globalCompositeOperation='destination-out';[[540,0,40],[540,820,40],[0,410,34],[1800,410,34]].forEach(([a,b,r])=>dot(a,b,r,'#000'));x.globalCompositeOperation='source-over';
+  x.restore();
+}
+document.getElementById('btnOpenTicket').addEventListener('click',draw);
+const old=document.getElementById('btnDownloadTicket'),dl=old.cloneNode(true);old.replaceWith(dl);
+dl.addEventListener('click',async()=>{await draw();const l=document.createElement('a');l.download='nemo-ticket.png';l.href=c.toDataURL('image/png');l.click()});
+window.drawTicket=draw;
+})();
+</script>
+<style>
+#radioBtn{position:relative;z-index:5;display:block;margin:18px auto 0}
+#radio{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;color:#fff4e6;background:linear-gradient(#04101f,#0b4460);font-family:Tajawal,sans-serif}
+#radio[hidden]{display:none}
+#rOrb{width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,#fff6d5,#ffb067 35%,#ff8fa800 70%);transition:transform .2s,opacity .2s}
+#rFreq{font-size:52px;font-weight:800}
+#rDial{width:min(100%,360px);height:44px;accent-color:#ffb067}
+#radio button{background:none;border:1px solid #ffd7a0;color:#fff4e6;border-radius:99px;padding:10px 22px}
+</style>
+<div id="radio" hidden role="dialog" aria-label="راديو البحر">
+<p>طول الليل وأنا بدوّر على نيمو… دلوقتي دورك.</p>
+<div id="rOrb"></div><div id="rFreq" dir="ltr"></div>
+<input id="rDial" type="range" min="0.1" max="12" step="0.1" value="12" dir="ltr" aria-label="التردد">
+<p id="rMsg" aria-live="polite"></p>
+<button id="rAgain" type="button" hidden>اسمعيني تاني ↺</button>
+<button id="rClose" type="button">رجوع</button>
+</div>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),box=$('radio'),dial=$('rDial'),msg=$('rMsg'),film=$('filmVideo');
+const open_=document.createElement('button');open_.id='radioBtn';open_.type='button';open_.className='btn-premiere px-6 py-3 rounded-full font-semibold text-amber-50';open_.textContent='دلوقتي دورك 📻';$('viewFinale').appendChild(open_);
+let A,buf,voice,vg,lp,ng,lockT,hintT,found=false;
+const ar=t=>t.replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+async function load(){for(const n of ['voice.mp3','voice.m4a']){try{const r=await fetch(n);if(!r.ok)continue;return await A.decodeAudioData(await r.arrayBuffer())}catch(e){}}return null}
+function playVoice(loop){if(voice){voice.onended=null;try{voice.stop()}catch(e){}}if(!buf)return;voice=A.createBufferSource();voice.buffer=buf;voice.loop=loop;voice.connect(lp);voice.start()}
+function tune(){
+  const v=+dial.value,d=Math.abs(v-1.1),near=Math.max(0,1-d/5);
+  $('rFreq').textContent=ar(v.toFixed(1));
+  $('rOrb').style.transform='scale('+(.35+near)+')';$('rOrb').style.opacity=.25+.75*near;
+  if(found||!A)return;
+  ng.gain.value=.22*(1-near*.85);vg.gain.value=near**3;lp.frequency.value=300+near**3*3000;
+  if(d<.25){if(!lockT){msg.textContent='استنّي هنا… سامعة؟';lockT=setTimeout(win,2000)}}
+  else{clearTimeout(lockT);lockT=0;msg.textContent=near>.6?'قرّبتي أوي…':'حرّكي المؤشر ودوّري على صوتي'}
+}
+function win(){
+  if(!buf){msg.textContent='الإشارة ضعيفة… اتأكدي من النت وافتحي الراديو تاني';return}
+  found=true;clearTimeout(hintT);dial.disabled=true;ng.gain.value=0;vg.gain.value=1;lp.frequency.value=20000;
+  msg.textContent='لقيتيني ❤️';playVoice(false);voice.onended=()=>{$('rAgain').hidden=false};
+}
+open_.onclick=async()=>{
+  box.hidden=false;found=false;dial.disabled=false;dial.value=12;$('rAgain').hidden=true;
+  film.dispatchEvent(new Event('playing'));
+  try{navigator.audioSession.type='playback'}catch(e){}
+  if(!A){A=new(window.AudioContext||window.webkitAudioContext)();
+    const b=A.createBuffer(1,A.sampleRate*2,A.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;
+    const n=A.createBufferSource(),f=A.createBiquadFilter();n.buffer=b;n.loop=true;f.type='bandpass';f.frequency.value=700;f.Q.value=.5;ng=A.createGain();n.connect(f).connect(ng).connect(A.destination);n.start();
+    lp=A.createBiquadFilter();vg=A.createGain();lp.connect(vg).connect(A.destination);}
+  await A.resume();tune();msg.textContent='بنلقط الإشارة…';
+  if(!buf)buf=await load();
+  if(box.hidden)return;
+  playVoice(true);tune();
+  hintT=setTimeout(()=>{if(!found)msg.textContent='تلميح: التردد هو يوم ميلادك 😉'},20000);
+};
+dial.oninput=tune;
+$('rAgain').onclick=()=>{$('rAgain').hidden=true;playVoice(false);voice.onended=()=>{$('rAgain').hidden=false}};
+$('rClose').onclick=()=>{box.hidden=true;clearTimeout(lockT);lockT=0;clearTimeout(hintT);if(voice){voice.onended=null;try{voice.stop()}catch(e){}}A.suspend();film.dispatchEvent(new Event('pause'))};
 })();
 </script>
 </body>
